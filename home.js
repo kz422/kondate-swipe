@@ -50,14 +50,10 @@ function shuffled(weight) {
     .sort((a, b) => a[1] - b[1]).map((e) => e[0]);
 }
 
-/** ひとこと。前と同じものは続けない。 */
-function commentFor(dish, before, onlyDish = false) {
+/** 決めた料理へのひとこと。 */
+function commentFor(dish) {
   const groups = dish.groups.map((i) => KONDATE.groups[i]);
-  for (;;) {
-    const pool = groups.length && (onlyDish || Math.random() < 0.6) ? any(groups) : KONDATE.any;
-    const comment = any(pool);
-    if (comment !== before) return comment;
-  }
+  return any(groups.length && Math.random() < 0.6 ? any(groups) : KONDATE.any);
 }
 
 /* ---- めくる札 ---- */
@@ -66,8 +62,6 @@ const hero = $('hero');
 let queue = shuffled((d) => (daytime ? d.day : d.night));
 let kept = [];
 let top, next, busy = false;
-
-const wide = () => innerWidth > 820;
 
 function deal() {
   top = next ?? cardOf(queue.shift());
@@ -98,28 +92,10 @@ function follow(card, x, y) {
   return { dir, progress };
 }
 
-/** 流した札を置く所。広い画面では左に散らし、狭い画面では外へ出す。 */
-function pileSpot() {
-  const box = deck.getBoundingClientRect();
-  if (!wide()) return { x: -innerWidth * 1.2, y: 20, r: -24, s: 1 };
-  const room = box.left;
-  return {
-    x: -(box.width / 2 + room * (0.36 + Math.random() * 0.42)),
-    y: box.height * (Math.random() * 0.6 - 0.18),
-    r: Math.random() * 44 - 24,
-    s: Math.min(0.68, (room * 0.62) / box.width),
-  };
-}
-const spotTransform = ({ x, y, r, s }) => `translate(${x}px, ${y}px) rotate(${r}deg) scale(${s})`;
-
-function settle(card) {
-  card.className = 'card gone';
-  card.setAttribute('aria-hidden', 'true');
-  card.querySelectorAll('.stamp').forEach((s) => s.remove());
-  next.before(card);
-  const gone = deck.querySelectorAll('.gone');
-  if (!wide()) card.remove();
-  else if (gone.length > 7) gone[0].remove();
+/** 流した料理。新しいものを先頭にして、線を引いて残す。 */
+function pass(dish) {
+  $('passed').prepend(el('li', '', dish.name));
+  while ($('passed').children.length > 40) $('passed').lastChild.remove();
 }
 
 async function move(card, transform, duration, easing) {
@@ -145,8 +121,9 @@ async function swipe(dir) {
     await move(card, `translate(${innerWidth * 0.5}px, -20px) rotate(16deg)`, 420, 'ease-in');
     card.remove();
   } else if (dir === 'left') {
-    await move(card, spotTransform(pileSpot()), 460, 'cubic-bezier(.25,.7,.3,1)');
-    settle(card);
+    await move(card, `translate(${-innerWidth}px, 20px) rotate(-16deg)`, 320, 'ease-in');
+    card.remove();
+    pass(dish);
   } else {
     await move(card, `translate(0, ${-innerHeight}px)`, 280, 'ease-in');
     card.remove();
@@ -243,23 +220,10 @@ function release(e) {
 deck.addEventListener('pointerup', release);
 deck.addEventListener('pointercancel', release);
 
-// 最初の一枚は、どの画面でも見映えのする定番にする。
+// 最初の一枚は、誰でも知っている定番にする。
 const first = find(daytime ? 'オムライス' : '肉じゃが');
-const strewn = ['ナポリタン', '麻婆豆腐', 'ビビンバ', '親子丼'].map(find);
-queue = [first, ...queue.filter((d) => d !== first && !strewn.includes(d)), ...strewn];
+queue = [first, ...queue.filter((d) => d !== first)];
 deal();
-if (wide()) {
-  const spots = [[.76, -.2, -14], [.36, -.13, 9], [.72, .32, 12], [.38, .42, -10]];
-  strewn.forEach((dish, i) => {
-    const card = cardOf(dish);
-    const box = deck.getBoundingClientRect();
-    const [x, y, r] = spots[i];
-    settle(card);
-    card.style.transform = spotTransform({
-      x: -(box.width / 2 + box.left * x), y: box.height * y, r, s: Math.min(0.68, (box.left * 0.62) / box.width),
-    });
-  });
-}
 // めくれることを、一度だけ動いて知らせる。
 if (!calm) {
   setTimeout(() => {
@@ -271,81 +235,11 @@ if (!calm) {
   }, 1100);
 }
 
-/* ---- 昼と夜 ---- */
-const FANS = {
-  day: ['冷やし中華', '親子丼', 'オムライス', 'フォー', '月見うどん'],
-  night: ['ポトフ', '肉じゃが', '麻婆豆腐', 'ラザニア', 'おでん'],
-};
-const time = $('time');
-for (const [key, names] of Object.entries(FANS)) {
-  const fan = el('div', 'fan', ...names.map((name, i) => {
-    const card = cardOf(find(name));
-    card.style.setProperty('--i', i - 2);
-    return card;
-  }));
-  fan.dataset.fan = key;
-  $('fans').append(fan);
-}
-function setTime(to) {
-  time.dataset.time = to;
-  time.querySelectorAll('[data-to]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.to === to));
-  time.querySelectorAll('.fan').forEach((f) => {
-    f.classList.toggle('on', f.dataset.fan === to);
-    f.inert = f.dataset.fan !== to;
-  });
-}
-time.querySelectorAll('[data-to]').forEach((b) => { b.onclick = () => setTime(b.dataset.to); });
-time.dataset.time = daytime ? 'day' : 'night';
-new IntersectionObserver((entries, observer) => {
-  if (!entries.some((e) => e.isIntersecting)) return;
-  setTime(time.dataset.time);
-  observer.disconnect();
-}, { threshold: 0.35 }).observe(time);
-
-/* ---- ひとこと ---- */
-for (const [name, comment, r] of [
-  ['ハンバーグ', 'ハンバーグに反対する人、見たことない。', -5],
-  ['肉じゃが', '明日もっとおいしくなるやつ。', 3],
-  ['ガパオライス', '台所から、海外に行けるなんて。', 6],
-]) {
-  const dish = find(name);
-  const card = cardOf(dish);
-  card.style.setProperty('--r', `${r}deg`);
-  const face = el('span', 'face', '献');
-  face.setAttribute('aria-hidden', 'true');
-  const say = el('p', '', comment);
-  say.setAttribute('aria-live', 'polite');
-  const bubble = el('div', 'bubble', face, say);
-  const button = el('button', '', card, bubble);
-  button.type = 'button';
-  button.onclick = () => {
-    say.textContent = commentFor(dish, say.textContent, true);
-    bubble.classList.remove('new');
-    void bubble.offsetWidth;
-    bubble.classList.add('new');
-  };
-  $('talks').append(button);
-}
-
-/* ---- 600品以上 ---- */
-const wallDishes = shuffled((d) => d.night);
-const rows = $('rows');
-for (let i = 0; i < 4; i++) {
-  const row = el('div', 'row', ...wallDishes.slice(i * 14, i * 14 + 14).map(cardOf));
-  row.style.setProperty('--from', i % 2 ? '-34vw' : '-4vw');
-  row.style.setProperty('--move', i % 2 ? '30vw' : '-30vw');
-  rows.append(row);
-}
-if (!calm) {
-  let waiting = false;
-  addEventListener('scroll', () => {
-    if (waiting) return;
-    waiting = true;
-    requestAnimationFrame(() => {
-      waiting = false;
-      const box = rows.getBoundingClientRect();
-      const p = (innerHeight - box.top) / (innerHeight + box.height);
-      if (p > -0.1 && p < 1.1) rows.style.setProperty('--p', p.toFixed(4));
-    });
-  }, { passive: true });
-}
+/* ---- お品書き ---- */
+$('menu').addEventListener('click', (e) => {
+  const button = e.target.closest('[data-dish]');
+  if (!button || busy) return;
+  scrollTo({ top: 0, behavior: 'instant' });
+  if (hero.classList.contains('decided')) $('again').click();
+  decide(DISHES[button.dataset.dish], deck);
+});
