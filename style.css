@@ -1,0 +1,35 @@
+:root {
+  color-scheme: light;
+  --plate: #eff1ee; --paper: #fff; --ink: #22251f; --soft: #5f655b; --tomato: #c23d2b;
+  --mincho: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--plate); color: var(--ink);
+  font: 16px/1.8 -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+}
+header, main, footer { max-width: 680px; margin: 0 auto; padding: 0 20px; }
+header { padding-top: 20px; }
+header a { font-family: var(--mincho); font-weight: 600; text-decoration: none; }
+a { color: inherit; }
+a:focus-visible { outline: 3px solid var(--tomato); outline-offset: 3px; }
+h1, .lead { font-family: var(--mincho); font-weight: 600; line-height: 1.4; }
+h1 { font-size: 32px; margin: 28px 0 16px; word-break: auto-phrase; }
+h2 { font-size: 20px; line-height: 1.5; margin: 44px 0 8px; }
+h3 { font-size: 16px; line-height: 1.6; margin: 24px 0 0; }
+p { margin: 0 0 12px; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 20px; margin: 0 0 12px; }
+dt { font-weight: 700; }
+dd { margin: 0; }
+.hero { padding-top: 48px; }
+.hero img { border-radius: 22px; display: block; }
+.hero h1 { font-size: 40px; margin: 20px 0 4px; }
+.lead { font-size: 21px; margin-bottom: 20px; }
+.shots { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 32px; }
+.shots img { width: 100%; height: auto; border-radius: 12% / 5.5%; border: 3px solid var(--ink); }
+.button {
+  display: inline-block; margin-top: 8px; padding: 12px 24px; border-radius: 16px;
+  background: var(--ink); color: var(--paper); font-weight: 700; text-decoration: none;
+}
+footer { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-top: 56px; padding-bottom: 40px;
+  color: var(--soft); font-size: 14px; }
