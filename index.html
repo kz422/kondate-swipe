@@ -5,37 +5,99 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>献立スワイプ</title>
 <meta name="description" content="めくるだけで、今日の一品が決まるiPhoneアプリ">
+<meta property="og:title" content="献立スワイプ">
+<meta property="og:description" content="めくるだけで、今日の一品が決まるiPhoneアプリ">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://kz422.github.io/kondate-swipe/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=1901f4d5">
+<script src="dishes.js?v=5e817a86" defer></script>
+<script src="home.js?v=bc847d41" type="module"></script>
 </head>
-<body>
-<main class="home">
-<section class="hero">
-<div class="copy">
-<h1>献立スワイプ</h1>
-<p class="lead">めくるだけで、<br>今日の一品が決まる。</p>
-<p>「今日、何つくろう」と思ったら、カードを1枚ずつめくるだけ。iPhoneアプリとして公開準備中です。</p>
-</div>
-<img class="art" src="hero.jpg" alt="アプリの画面から「麻婆豆腐」のカードが飛び出している様子" width="1400" height="1400">
+<body class="home">
+<main>
+<section class="hero" id="hero">
+  <header class="bar">
+    <a class="brand" href="./"><img src="icon.png" alt="" width="36" height="36">献立スワイプ</a>
+    <span class="soon">iPhoneアプリ 公開準備中</span>
+  </header>
+  <div class="stage" id="stage">
+    <div class="copy">
+      <h1><span>めくるだけで、</span><span>今日の一品が決まる。</span></h1>
+      <p>「今日、何つくろう」と思ったら、札を一枚ずつめくるだけ。<br>この札も、ほんとうにめくれます。</p>
+    </div>
+    <div class="play">
+      <div class="deck" id="deck"></div>
+      <div class="actions">
+        <button type="button" data-swipe="left">今日は違う</button>
+        <button type="button" data-swipe="up" class="keep" aria-label="キープ"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-3.4L5 21V4a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+        <button type="button" data-swipe="right" class="primary">これを作る</button>
+      </div>
+      <div class="kept" id="kept"></div>
+    </div>
+  </div>
+  <div class="flood" id="flood"></div>
+  <div class="result" id="result" hidden>
+    <div class="result-name" id="result-name"></div>
+    <div class="result-side">
+      <h2 id="result-title" tabindex="-1">今日はこれ</h2>
+      <p class="result-facts" id="result-facts"></p>
+      <div class="bubble"><span class="face" aria-hidden="true">献</span><p id="result-say"></p></div>
+      <div class="result-actions">
+        <a class="primary" id="result-recipe" target="_blank" rel="noopener">レシピを検索</a>
+        <button type="button" id="again">もう一度めくる</button>
+      </div>
+    </div>
+  </div>
+  <p class="sr" id="live" aria-live="polite"></p>
 </section>
-<div class="features">
-<section>
-<img src="swipe.jpg" alt="「オムライス」を右へ、「餃子」を左へ払っている様子" width="1200" height="1200" loading="lazy">
-<div><h2>右なら、作る。<br>左なら、また今度。</h2>
-<p>やることは、出てきた料理をめくるだけ。迷ったら上に払ってキープしておけます。</p></div>
+
+<section class="time" id="time" data-time="day">
+  <div class="wheel" aria-hidden="true"><i class="sun">昼</i><i class="moon">夜</i></div>
+  <div class="time-copy">
+    <h2>昼はさっと一皿。<br>夜はじっくり。</h2>
+    <p>15時までは、麺や丼のようにすぐ作れる一皿が出やすくなります。それからは、煮込みも鍋も。</p>
+    <div class="switch" role="group" aria-label="時間帯">
+      <button type="button" data-to="day" aria-pressed="true">昼の札</button>
+      <button type="button" data-to="night" aria-pressed="false">夜の札</button>
+    </div>
+  </div>
+  <div class="fans" id="fans"></div>
 </section>
-<section>
-<img src="comment.jpg" alt="「ハンバーグに反対する人、見たことない。」とアプリが話しかけている画面" width="1200" height="1200" loading="lazy">
-<div><h2>決めると、<br>ひとこと返ってくる。</h2>
-<p>決まった料理に、アプリがひとこと。そのままレシピや動画も探せます。</p></div>
+
+<section class="talk">
+  <div class="talk-copy">
+    <h2>決めると、<br>ひとこと返ってくる。</h2>
+    <p>料理に合わせて、アプリが勝手に盛り上がります。札を押すと、別のひとことに変わります。</p>
+  </div>
+  <div class="talks" id="talks"></div>
 </section>
-<section>
-<img src="day.jpg" alt="昼は「冷やし中華」、夜は「肉じゃが」が出ている2台の画面" width="1200" height="1200" loading="lazy">
-<div><h2>昼はさっと一皿。<br>夜はじっくり。</h2>
-<p>600品以上の中から、時間に合わせて出し分けます。よく選ぶ料理に近いものほど出やすくなります。</p></div>
+
+<section class="wall">
+  <h2>定番から冒険まで、<br>600品以上。</h2>
+  <div class="rows" id="rows" aria-hidden="true"></div>
 </section>
-</div>
+
+<section class="keep-it">
+  <div class="phones">
+    <div class="phone back"><img src="nikujaga.jpg" alt="「肉じゃが」の札が出ているアプリの画面" width="760" height="1652" loading="lazy"></div>
+    <div class="phone"><img src="kept.jpg" alt="キープした4つの料理が並ぶアプリの画面" width="760" height="1652" loading="lazy"></div>
+  </div>
+  <div>
+    <h2>迷ったら、<br>キープしておく。</h2>
+    <p>気になった料理は、上に払ってとっておく。最後にキープの中から選べば、それで決まりです。</p>
+  </div>
+</section>
+
+<section class="last">
+  <img src="icon.png" alt="" width="128" height="128">
+  <h2>iPhoneアプリ、<br>公開準備中です。</h2>
+  <p>アカウント登録はいりません。決めた料理の記録は、端末の中だけに残ります。</p>
+  <a class="button" href="#hero">もう一度めくってみる</a>
+</section>
+
 </main>
 <footer><a href="./">トップ</a><a href="support.html">サポート</a><a href="privacy.html">プライバシーポリシー</a></footer>
 </body>
